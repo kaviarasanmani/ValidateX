@@ -16,6 +16,25 @@ from validatex.core.suite import ExpectationSuite
 SUPPORTED_ENGINES = {"pandas", "spark", "polars", "sql"}
 
 
+def detect_engine(data: Any, sql_engine: Optional[Any] = None) -> str:
+    """Infer the ValidateX execution engine from *data* (and optional *sql_engine*).
+
+    Returns ``"sql"``, ``"polars"``, ``"spark"``, or ``"pandas"`` (default fallback).
+    """
+    if sql_engine is not None:
+        return "sql"
+    if isinstance(data, tuple) and len(data) == 2:
+        return "sql"
+    mod = getattr(type(data), "__module__", "") or ""
+    if mod.startswith("polars"):
+        return "polars"
+    if mod.startswith("pyspark"):
+        return "spark"
+    if mod.startswith("pandas"):
+        return "pandas"
+    return "pandas"
+
+
 def _detect_total_columns(data: Any, engine: str) -> Optional[int]:
     """Best-effort detection of total dataset columns for coverage reporting."""
     try:
@@ -49,14 +68,14 @@ class Validator:
         SQLAlchemy engine instance when ``engine="sql"`` and *data* is a table or query string.
     """
 
-    def __init__(self, suite: ExpectationSuite, engine: str = "pandas", sql_engine: Optional[Any] = None):
+    def __init__(self, suite: ExpectationSuite, engine: str = "auto", sql_engine: Optional[Any] = None):
         self.suite = suite
         norm_engine = engine.lower().strip()
         if norm_engine == "pyspark":
             norm_engine = "spark"
-        if norm_engine not in SUPPORTED_ENGINES:
+        if norm_engine != "auto" and norm_engine not in SUPPORTED_ENGINES:
             raise ValidateXEngineError(
-                f"Unsupported engine '{engine}'. Supported engines: {', '.join(sorted(SUPPORTED_ENGINES))}."
+                f"Unsupported engine '{engine}'. Supported engines: {', '.join(sorted(SUPPORTED_ENGINES))}, auto."
             )
         self.engine = norm_engine
         self.sql_engine = sql_engine
@@ -97,8 +116,11 @@ class Validator:
         ValidationResult
         """
         effective_sql_engine = sql_engine or self.sql_engine
+        effective_engine = (
+            detect_engine(data, sql_engine=effective_sql_engine) if self.engine == "auto" else self.engine
+        )
         target_data = data
-        if self.engine == "sql":
+        if effective_engine == "sql":
             if isinstance(data, tuple) and len(data) == 2:
                 target_data = data
             elif effective_sql_engine is not None:
@@ -109,12 +131,12 @@ class Validator:
                     "or passing 'sql_engine=<SQLAlchemy Engine>'."
                 )
 
-        total_cols = _detect_total_columns(target_data, self.engine)
+        total_cols = _detect_total_columns(target_data, effective_engine)
 
         result = ValidationResult(
             suite_name=self.suite.name,
             data_source=data_source,
-            engine=self.engine,
+            engine=effective_engine,
             total_columns=total_cols,
             suite_meta={
                 "version": getattr(self.suite, "version", "1.0.0"),
@@ -125,7 +147,7 @@ class Validator:
 
         start = time.perf_counter()
         for expectation in self.suite:
-            exp_result = expectation.validate(target_data, engine=self.engine)
+            exp_result = expectation.validate(target_data, engine=effective_engine)
             result.results.append(exp_result)
         result.run_duration_seconds = time.perf_counter() - start
         result.compute_statistics()
@@ -135,7 +157,7 @@ class Validator:
         record_run(
             result,
             target_data,
-            self.engine,
+            effective_engine,
             run_name=run_name,
             dataset_name=dataset_name,
             store=store,
@@ -147,7 +169,7 @@ class Validator:
 def validate(
     data: Any,
     suite: ExpectationSuite,
-    engine: str = "pandas",
+    engine: str = "auto",
     data_source: Optional[str] = None,
     sql_engine: Optional[Any] = None,
     run_name: Optional[str] = None,

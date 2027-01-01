@@ -11,7 +11,7 @@
     <!-- Build & Tests -->
     <a href="https://github.com/kaviarasanmani/ValidateX/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaviarasanmani/ValidateX/tests.yml?branch=main" alt="Build Status (Tests & CI)"></a>
     <img src="https://img.shields.io/badge/coverage-97%25-brightgreen" alt="Code Coverage">
-    <img src="https://img.shields.io/badge/tests-292%20passed-brightgreen" alt="Test Passing Rate">
+    <img src="https://img.shields.io/badge/tests-304%20passed-brightgreen" alt="Test Passing Rate">
     <!-- Package, Downloads & Language -->
     <a href="https://pypi.org/project/validatex/"><img src="https://img.shields.io/pypi/v/validatex.svg" alt="PyPI Latest Version"></a>
     <img src="https://img.shields.io/pypi/dm/validatex.svg" alt="PyPI Monthly Downloads">
@@ -38,6 +38,8 @@ Bad data breaks dashboards, corrupts machine-learning models, and erodes trust. 
 2. **📜 Data Contracts Engine (v1):** Define producer–consumer agreements in YAML or Python with column types, nullability, business rules, team/steward ownership, quality score thresholds, and automated **breaking-change detection** in CI/CD.
 3. **🔭 Data Quality Observability (`RunStore`):** Automatically log every validation run to a zero-setup SQLite store (`.validatex/runs.db`) to track **historical quality score trends**, **failing expectation streaks**, **schema evolution**, **data freshness**, **volume anomalies**, and **Slack/Teams alerts**.
 4. **📊 Self-Contained HTML Reports & Multi-Dataset Web Dashboard:** Generate dark-theme single-file HTML reports with embedded **SVG historical trend charts**, or launch a local multi-dataset control plane (`validatex dashboard`) with a single command.
+
+> **🚀 Live Production Reference Pipeline:** See ValidateX validating a **26.6M+ row** cryptocurrency prediction-market Medallion pipeline (Polars + DuckDB + Docker + Streamlit) in **[polymarket-crypto-dq](https://github.com/kaviarasanmani/polymarket-crypto-dq)**.
 
 ---
 

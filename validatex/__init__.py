@@ -13,7 +13,7 @@ Usage:
     >>> result.to_html("report.html")
 """
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 __author__ = "ValidateX Team"
 
 # Register all built-in expectations on import
@@ -29,7 +29,7 @@ from validatex.core.result import (
     SEVERITY_WARNING,
     SEVERITY_INFO,
 )
-from validatex.core.validator import Validator, validate
+from validatex.core.validator import Validator, detect_engine, validate
 from validatex.profiler.profiler import DataProfiler
 from validatex.drift.detector import DriftDetector
 from validatex.drift.report import DriftReport
@@ -76,6 +76,7 @@ __all__ = [
     "ExpectationResult",
     "ColumnHealthSummary",
     "Validator",
+    "detect_engine",
     "validate",
     "DataProfiler",
     "SEVERITY_CRITICAL",

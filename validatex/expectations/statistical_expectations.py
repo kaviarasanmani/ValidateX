@@ -357,7 +357,7 @@ class ExpectColumnCorrelationToBeBetween(Expectation):
         min_val = self.kwargs.get("min_value", -1.0)
         max_val = self.kwargs.get("max_value", 1.0)
 
-        pair = df.filter(pl.col(self.column).is_not_null() & pl.col(other_col).is_not_null())
+        pair = df.filter(pl.col(str(self.column)).is_not_null() & pl.col(str(other_col)).is_not_null())
         total = len(pair)
         if total < 2:
             return self._build_result(

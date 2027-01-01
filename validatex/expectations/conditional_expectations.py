@@ -362,11 +362,18 @@ class ExpectColumnValuesToSatisfy(Expectation):
 
         series = df[self.column].drop_nulls()
         total = len(series)
+        import warnings
+
         try:
-            if hasattr(series, "map_elements"):
-                result_mask = series.map_elements(condition, return_dtype=pl.Boolean)
-            else:
-                result_mask = series.apply(condition, return_dtype=pl.Boolean)
+            with warnings.catch_warnings():
+                warnings.filterwarnings(
+                    "ignore",
+                    category=getattr(getattr(pl, "exceptions", None), "PolarsInefficientMapWarning", Warning),
+                )
+                if hasattr(series, "map_elements"):
+                    result_mask = series.map_elements(condition, return_dtype=pl.Boolean)
+                else:
+                    result_mask = series.apply(condition, return_dtype=pl.Boolean)
         except Exception as e:
             raise ValueError(f"Your condition raised an error: {e}")
 

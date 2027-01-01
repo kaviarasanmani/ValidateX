@@ -121,20 +121,20 @@ validatex migrate --from-ge customers.json --output customer_contract.yaml \
 ### Python API Migration
 
 ```python
-from validatex.migrations import import_great_expectations_suite, ge_suite_to_contract
+from validatex.migrations import migrate_ge_suite, migrate_ge_to_contract
 
-# Load GE suite dict or JSON file directly
-suite = import_great_expectations_suite("great_expectations/expectations/customers.json")
-suite.save_yaml("validatex_suite.yaml")
+# Convert a GE JSON/YAML suite file directly into a ValidateX ExpectationSuite
+suite, report = migrate_ge_suite("great_expectations/expectations/customers.json")
+print(f"Migrated {report.converted_count} rules ({report.skipped_count} skipped)")
 
-# Or convert directly into a DataContract object
-contract = ge_suite_to_contract(
+# Or convert directly into a versioned DataContract object
+contract, report = migrate_ge_to_contract(
     "great_expectations/expectations/customers.json",
     name="customer_master",
     version="1.0.0",
     team="customer_ops",
 )
-contract.save_yaml("customer_contract.yaml")
+contract.save("customer_contract.yaml")
 ```
 
 ---

@@ -42,6 +42,11 @@ class VolumeAnomaly:
             "message": self.message,
         }
 
+    @property
+    def is_anomaly(self) -> bool:
+        """Convenience alias for :attr:`anomaly`."""
+        return self.anomaly
+
     def __bool__(self) -> bool:
         return self.anomaly
 

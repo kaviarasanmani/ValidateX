@@ -5,6 +5,23 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## v1.3.1 - 2027-01-01
+
+### Added
+- **Automatic Engine Detection (`engine="auto"`)**: `vx.validate()`, `vx.validate_contract()`, `Validator`, and `vx.check_freshness()` now automatically detect Pandas, Polars, PySpark, and Push-Down SQL inputs without requiring an explicit `engine="..."` argument. Exported `vx.detect_engine()` helper.
+- **PEP 561 Type Marker (`validatex/py.typed`)**: Enables downstream `mypy`, `pyright`, and IDE type checking out of the box.
+- **PyPI Metadata & Discoverability**: Added `keywords`, `project_urls` (Documentation, Repository, Changelog, Bug Tracker, Showcase Pipeline), Python 3.13 classifier, `Development Status :: 5 - Production/Stable`, and `validatex[dashboard]` extra.
+- **Result Ergonomics**: Added convenience aliases `ContractResult.contract_passed`, `FreshnessResult.is_fresh`, `FreshnessResult.age_hours`, and `VolumeAnomaly.is_anomaly`.
+
+### Fixed
+- **`DataContract.from_yaml()` File-Path Support**: Accepts both YAML/JSON file paths (`str` / `Path`) and raw YAML strings seamlessly.
+- **`RunStore.log_run()` Contract Support**: Accepts both `ValidationResult` and `ContractResult` objects directly without manual unwrapping.
+- **Zero-Warning Polars Execution**: Silenced spurious `PolarsInefficientMapWarning` in `ExpectColumnValuesToSatisfy._validate_polars()` for custom Python callables.
+- **Dynamic HTML Report Version**: Standalone HTML reports now render the installed `validatex.__version__` dynamically.
+- **Documentation Alignment**: Fixed API examples in `USER_GUIDE.md` and `docs/MIGRATION_GUIDE.md` and added automated doc-snippet verification tests.
+
+---
+
 ## v1.3.0 - 2026-10-31
 
 ### Added

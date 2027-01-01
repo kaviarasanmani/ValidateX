@@ -143,22 +143,31 @@ class RunStore:
 
     def log_run(
         self,
-        result: "ValidationResult",
+        result: Any,
         run_name: Optional[str] = None,
         dataset_name: Optional[str] = None,
         schema: Optional[Dict[str, str]] = None,
         row_count: Optional[int] = None,
     ) -> int:
-        """Record a validation run (and its per-expectation outcomes and schema) and return the new run id."""
-        stats = result.compute_statistics()
-        timestamp = result.run_time.isoformat() if result.run_time else datetime.now().isoformat()
-        run_name = run_name or getattr(result, "run_name", None)
+        """Record a :class:`ValidationResult` or :class:`ContractResult` and return the new run id."""
+        contract_obj = getattr(result, "contract", None)
+        val_result: "ValidationResult" = getattr(result, "validation", result)
+        overall_success = bool(result.success)
+
+        stats = val_result.compute_statistics()
+        timestamp = val_result.run_time.isoformat() if val_result.run_time else datetime.now().isoformat()
+        run_name = run_name or getattr(val_result, "run_name", None)
         dataset = (
-            dataset_name or getattr(result, "dataset_name", None) or result.data_source or result.suite_name or None
+            dataset_name
+            or getattr(val_result, "dataset_name", None)
+            or val_result.data_source
+            or (contract_obj.name if contract_obj is not None else None)
+            or val_result.suite_name
+            or None
         )
-        schema = schema if schema is not None else getattr(result, "schema", None)
-        row_count = row_count if row_count is not None else getattr(result, "row_count", None)
-        meta = result.suite_meta or {}
+        schema = schema if schema is not None else getattr(val_result, "schema", None)
+        row_count = row_count if row_count is not None else getattr(val_result, "row_count", None)
+        meta = val_result.suite_meta or {}
 
         with self._session() as conn:
             cursor = conn.execute(
@@ -171,7 +180,7 @@ class RunStore:
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    result.suite_name,
+                    val_result.suite_name,
                     timestamp,
                     stats.get("quality_score", 100.0),
                     stats.get("total", 0),
@@ -179,17 +188,17 @@ class RunStore:
                     stats.get("failed", 0),
                     stats.get("errors", 0),
                     stats.get("success_percent", 100.0),
-                    result.engine,
-                    str(result.data_source or ""),
+                    val_result.engine,
+                    str(val_result.data_source or ""),
                     stats.get("run_duration_seconds", 0.0),
                     run_name,
                     dataset,
                     str(meta.get("version")) if meta.get("version") is not None else None,
                     row_count,
                     schema_fingerprint(schema) if schema else None,
-                    1 if result.success else 0,
-                    meta.get("contract"),
-                    meta.get("contract_version"),
+                    1 if overall_success else 0,
+                    meta.get("contract") or (contract_obj.name if contract_obj is not None else None),
+                    meta.get("contract_version") or (contract_obj.version if contract_obj is not None else None),
                 ),
             )
             run_id = int(cursor.lastrowid or 0)
@@ -216,7 +225,7 @@ class RunStore:
                         r.unexpected_percent,
                         r.exception_info,
                     )
-                    for r in result.results
+                    for r in val_result.results
                 ],
             )
 

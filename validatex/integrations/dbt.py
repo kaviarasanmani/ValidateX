@@ -95,7 +95,8 @@ def _parse_column_test(
     else:
         return (False, None)
 
-    config_block = tkwargs.get("config") if isinstance(tkwargs.get("config"), dict) else {}
+    raw_config = tkwargs.get("config")
+    config_block: Dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
     raw_sev = tkwargs.get("severity") or config_block.get("severity")
     owner = tkwargs.get("owner") or config_block.get("meta", {}).get("owner") or default_owner
 

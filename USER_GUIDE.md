@@ -861,13 +861,13 @@ for item in store.failed_expectation_trends("customers", limit=20):
         print(f"Streak {item.current_streak}x: {item.expectation_type} on {item.column}")
 
 # 3. Automated Volume Anomaly Detection
-anomaly = vx.detect_volume_anomaly(store, "customers", current_count=len(df))
-if anomaly.is_anomaly:
-    print(f"WARNING: Row count anomaly detected! Score: {anomaly.score:.2f}")
+anomaly = vx.detect_volume_anomaly(store, "customers", current_row_count=len(df))
+if anomaly.anomaly:
+    print(f"WARNING: Row count anomaly detected! Deviation: {anomaly.deviation:.2f}")
 
 # 4. Data Freshness Checks
-freshness = vx.check_freshness(df, timestamp_column="updated_at", max_age_hours=24)
-print(f"Data Fresh: {freshness.is_fresh} (Age: {freshness.age_hours:.1f} hrs)")
+freshness = vx.check_freshness(df, column="updated_at", max_age="24h")
+print(f"Data Fresh: {freshness.fresh} (Age: {freshness.age_hours:.1f} hrs)")
 ```
 
 ---

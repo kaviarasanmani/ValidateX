@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 from validatex.contracts.model import ContractError, DataContract
 from validatex.core.introspect import get_schema, is_type_compatible, normalize_type, canonical_type
 from validatex.core.result import ExpectationResult, ValidationResult
-from validatex.core.validator import Validator
+from validatex.core.validator import Validator, detect_engine
 
 
 @dataclass
@@ -54,6 +54,11 @@ class ContractResult:
     def success(self) -> bool:
         """True when every contract threshold is satisfied."""
         return all(c.passed for c in self.threshold_checks)
+
+    @property
+    def contract_passed(self) -> bool:
+        """Convenience alias for :attr:`success`."""
+        return self.success
 
     @property
     def quality_score(self) -> float:
@@ -285,7 +290,7 @@ def _coerce_contract(contract: Any) -> DataContract:
 def validate_contract(
     data: Any,
     contract: Any,
-    engine: str = "pandas",
+    engine: str = "auto",
     data_source: Optional[str] = None,
     sql_engine: Optional[Any] = None,
     run_name: Optional[str] = None,
@@ -296,18 +301,21 @@ def validate_contract(
     """
     Validate *data* against a data *contract* (a :class:`DataContract`, dict, or YAML/JSON path).
 
+    ``engine`` defaults to ``"auto"``, automatically inferring Pandas, Polars, PySpark, or SQL from *data*.
     ``run_name``, ``dataset_name``, ``store`` and ``alert_policy`` behave exactly as in :func:`validatex.validate`,
     so contract runs feed the same historical quality monitoring.
     """
     dc = _coerce_contract(contract).ensure_valid()
-    validator = Validator(dc.to_suite(), engine=engine, sql_engine=sql_engine)
+    resolved_engine = detect_engine(data, sql_engine=sql_engine) if engine.lower().strip() == "auto" else engine
+    validator = Validator(dc.to_suite(), engine=resolved_engine, sql_engine=sql_engine)
     result = validator.run(data, data_source=data_source, sql_engine=sql_engine)
 
+    effective_engine = result.engine
     target: Any = data
-    if validator.engine == "sql" and not (isinstance(data, tuple) and len(data) == 2):
+    if effective_engine == "sql" and not (isinstance(data, tuple) and len(data) == 2):
         target = (sql_engine or validator.sql_engine, data)
 
-    result.results = _schema_results(dc, target, validator.engine) + result.results
+    result.results = _schema_results(dc, target, effective_engine) + result.results
     result.suite_meta = {**result.suite_meta, "contract": dc.name, "contract_version": dc.version}
     result.compute_statistics()
 
@@ -316,7 +324,7 @@ def validate_contract(
     record_run(
         result,
         target,
-        validator.engine,
+        effective_engine,
         run_name=run_name,
         dataset_name=dataset_name or data_source or dc.name,
         store=store,

@@ -361,9 +361,16 @@ class DataContract:
         return json.dumps({"contract": self.to_dict()}, indent=indent, default=str)
 
     @classmethod
-    def from_yaml(cls, text: str) -> "DataContract":
+    def from_yaml(cls, text_or_path: Any) -> "DataContract":
+        """Parse a contract from a YAML string or a path to a YAML/JSON file."""
+        if isinstance(text_or_path, Path):
+            return cls.load(text_or_path)
+        if isinstance(text_or_path, str) and "\n" not in text_or_path:
+            candidate = Path(text_or_path)
+            if candidate.is_file():
+                return cls.load(candidate)
         try:
-            data = yaml.safe_load(text)
+            data = yaml.safe_load(text_or_path)
         except yaml.YAMLError as exc:
             raise ContractError(f"Contract is not valid YAML: {exc}") from exc
         return cls.from_dict(data)

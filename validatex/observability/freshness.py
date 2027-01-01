@@ -70,6 +70,16 @@ class FreshnessResult:
             "message": self.message,
         }
 
+    @property
+    def is_fresh(self) -> bool:
+        """Convenience alias for :attr:`fresh`."""
+        return self.fresh
+
+    @property
+    def age_hours(self) -> Optional[float]:
+        """Age of the latest timestamp in hours (or ``None`` when unavailable)."""
+        return (self.age_seconds / 3600.0) if self.age_seconds is not None else None
+
     def __bool__(self) -> bool:
         return self.fresh
 
@@ -104,17 +114,23 @@ def check_freshness(
     data: Any,
     column: str,
     max_age: Union[str, int, float, timedelta],
-    engine: str = "pandas",
+    engine: str = "auto",
     now: Optional[datetime] = None,
 ) -> FreshnessResult:
     """
     Check that the newest value of timestamp *column* is no older than *max_age*.
 
+    ``engine`` defaults to ``"auto"``, automatically inferring Pandas, Polars, PySpark, or SQL from *data*.
     An empty dataset or an all-null column is reported as **not fresh**. Future timestamps count as fresh.
     """
+    from validatex.core.validator import detect_engine
+
+    effective_engine = detect_engine(data) if engine.lower().strip() == "auto" else engine.lower().strip()
+    if effective_engine == "pyspark":
+        effective_engine = "spark"
     limit = parse_age(max_age)
     current = _to_utc(now) if now is not None else datetime.now(timezone.utc)
-    latest = _to_utc(_latest_timestamp(data, column, engine))
+    latest = _to_utc(_latest_timestamp(data, column, effective_engine))
     if latest is None:
         return FreshnessResult(
             False, column, None, None, limit.total_seconds(), f"No timestamps found in '{column}' (empty or all null)"

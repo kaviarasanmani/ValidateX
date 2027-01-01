@@ -4,6 +4,7 @@ include CHANGELOG.md
 include USER_GUIDE.md
 include requirements.txt
 include MANIFEST.in
+include validatex/py.typed
 
 recursive-exclude * __pycache__
 recursive-exclude * *.py[co]
