@@ -5,6 +5,18 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## v1.4.0 - 2027-01-01
+
+### Added
+- **Real-Time Streaming Data Contract Firewall (`validatex.streaming`)**:
+  - `StreamValidator` for high-throughput micro-batch and single-event validation against any `DataContract` or `ExpectationSuite` (Pandas & Polars engines).
+  - Row-level **Clean vs. Dead-Letter Queue (DLQ)** routing: healthy batches take a zero-overhead fast path, while failing batches isolate exact offending records into structured `DeadLetterRecord` envelopes tagged with rule, column, severity, owning team, and human-readable reason.
+  - Built-in JSONL DLQ sink (`dlq_path`), `on_valid` / `on_dead_letter` hooks, sliding-window live telemetry (`stats()`), and seamless `RunStore` / `AlertPolicy` integration.
+  - `KafkaStreamFirewall` bridge for Kafka & Redpanda topics (`input_topic` -> `clean_topic` + `dlq_topic`), including automatic quarantine of malformed JSON payloads.
+  - CLI command: `validatex stream --contract contract.yaml --input events.jsonl --clean clean.jsonl --dlq dlq.jsonl`.
+
+---
+
 ## v1.3.1 - 2027-01-01
 
 ### Added

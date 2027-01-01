@@ -7,7 +7,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="validatex",
-    version="1.3.1",
+    version="1.4.0",
     author="Kaviarasan Mani",
     description="A powerful Python data quality, data contracts, and observability framework",
     long_description=long_description,
@@ -59,6 +59,7 @@ setup(
         "polars": ["polars>=0.20.0"],
         "duckdb": ["duckdb>=0.8.0"],
         "dashboard": [],
+        "streaming": ["kafka-python-ng>=2.2.0", "websockets>=12.0"],
         "all": [
             "pyspark>=3.0.0",
             "sqlalchemy>=1.4.0",

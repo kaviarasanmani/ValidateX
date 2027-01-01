@@ -13,7 +13,7 @@ Usage:
     >>> result.to_html("report.html")
 """
 
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 __author__ = "ValidateX Team"
 
 # Register all built-in expectations on import
@@ -68,6 +68,12 @@ from validatex.migrations import (
     migrate_ge_suite,
     migrate_ge_to_contract,
 )
+from validatex.streaming import (
+    DeadLetterRecord,
+    KafkaStreamFirewall,
+    StreamBatchResult,
+    StreamValidator,
+)
 
 __all__ = [
     "Expectation",
@@ -109,4 +115,8 @@ __all__ = [
     "MigrationReport",
     "migrate_ge_suite",
     "migrate_ge_to_contract",
+    "DeadLetterRecord",
+    "KafkaStreamFirewall",
+    "StreamBatchResult",
+    "StreamValidator",
 ]

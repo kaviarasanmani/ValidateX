@@ -20,6 +20,7 @@ Subpackages
    validatex.profiler
    validatex.reporting
    validatex.storage
+   validatex.streaming
 
 Module contents
 ---------------

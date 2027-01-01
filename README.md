@@ -11,7 +11,7 @@
     <!-- Build & Tests -->
     <a href="https://github.com/kaviarasanmani/ValidateX/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaviarasanmani/ValidateX/tests.yml?branch=main" alt="Build Status (Tests & CI)"></a>
     <img src="https://img.shields.io/badge/coverage-97%25-brightgreen" alt="Code Coverage">
-    <img src="https://img.shields.io/badge/tests-304%20passed-brightgreen" alt="Test Passing Rate">
+    <img src="https://img.shields.io/badge/tests-311%20passed-brightgreen" alt="Test Passing Rate">
     <!-- Package, Downloads & Language -->
     <a href="https://pypi.org/project/validatex/"><img src="https://img.shields.io/pypi/v/validatex.svg" alt="PyPI Latest Version"></a>
     <img src="https://img.shields.io/pypi/dm/validatex.svg" alt="PyPI Monthly Downloads">

@@ -6,7 +6,7 @@ project = 'ValidateX'
 copyright = '2026, Kaviarasan Mani'
 author = 'Kaviarasan Mani'
 version = '1.3'
-release = '1.3.1'
+release = '1.4.0'
 
 extensions = [
     'sphinx.ext.autodoc',

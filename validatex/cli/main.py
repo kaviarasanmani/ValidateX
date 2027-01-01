@@ -641,6 +641,65 @@ def migrate(ge_path, output, as_contract):
         console.print(f"  [yellow]Skipped unsupported: {', '.join(report.skipped_expectations)}[/yellow]")
 
 
+# ── stream ────────────────────────────────────────────────────────────────
+
+
+@cli.command()
+@click.option("--contract", "-c", required=True, help="Path to YAML/JSON DataContract.")
+@click.option("--input", "-i", "input_path", default="-", help="JSONL input file or '-' for stdin.")
+@click.option("--clean", "clean_path", default=None, help="Output JSONL path for validated clean records.")
+@click.option("--dlq", "dlq_path", default=None, help="Output JSONL path for quarantined dead-letter records.")
+@click.option("--batch-size", "-b", default=100, show_default=True, help="Micro-batch size.")
+@click.option("--engine", "-e", default="pandas", show_default=True, help="Execution engine (pandas or polars).")
+@click.option("--store", "-s", default=None, help="Optional RunStore SQLite path for observability.")
+def stream(contract, input_path, clean_path, dlq_path, batch_size, engine, store):
+    """Stream-validate JSONL events against a DataContract with Clean/DLQ routing."""
+    import json
+    from validatex.streaming import StreamValidator
+
+    clean_fh = open(clean_path, "a", encoding="utf-8") if clean_path else None
+
+    def _write_clean(valid_rows):
+        if clean_fh is not None:
+            for row in valid_rows:
+                clean_fh.write(json.dumps(row, default=str) + "\n")
+            clean_fh.flush()
+
+    validator = StreamValidator(
+        contract=contract,
+        engine=engine,
+        store=store,
+        dlq_path=dlq_path,
+        on_valid=_write_clean if clean_fh else None,
+    )
+
+    def _iter_events():
+        fh = sys.stdin if input_path == "-" else open(input_path, "r", encoding="utf-8")
+        try:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                yield json.loads(line)
+        finally:
+            if input_path != "-":
+                fh.close()
+
+    try:
+        for batch in validator.consume(_iter_events(), batch_size=batch_size):
+            console.print(batch.summary())
+    finally:
+        if clean_fh is not None:
+            clean_fh.close()
+
+    stats = validator.stats()
+    console.print(
+        f"[bold cyan]Stream Summary:[/bold cyan] "
+        f"events={stats['total_events']} valid={stats['valid_events']} "
+        f"dlq={stats['dead_letter_events']} pass_rate={stats['overall_pass_rate']}%"
+    )
+
+
 # ── helpers ───────────────────────────────────────────────────────────────
 
 
